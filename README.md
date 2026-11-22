@@ -40,7 +40,7 @@ It makes `bluetoothd` write HCI traces with audio payloads to `/var/root/Library
 - It finds each patch site by a byte window around it, with the parts that change between builds masked, so it does not need a list of builds. A Tahoe update that changes the code around either site makes that patch silently stop applying; the window then needs re-taking (`docs/HOW-IT-WORKS.md` says how).
 - Side effects: LE connections from this Mac no longer use a random (private) address; `bluetoothd` stores the local clock for an A2DP stream even if the link it asked about is gone (it is the piconet clock while the Mac is central, which it is for headphones).
 - It does not fix the link drop described above.
-- Tested on two machines: the Legion 5 15IAX10 and one user's ASRock X870 desktop, both on 26.7.1 with 0.2.0 or earlier. 0.3.0 has only run on the Legion so far: on 26.7.2 (25G332), and on 26.7.3 (25G342) since 2026-11-09, where both byte windows matched once each in `bluetoothd` and Bluetooth came up. Nobody else has reported 0.3.0 yet; a report from another machine is welcome as an issue.
+- Tested on two machines: the Legion 5 15IAX10 and one user's ASRock X870 desktop, both on 26.7.1 with 0.2.0 or earlier. 0.3.0 has only run on the Legion so far: on 26.7.2 (25G332), and on 26.7.3 (25G342) since 2026-11-09, where both byte windows matched once each in `bluetoothd` and Bluetooth came up. One other machine lists 0.3.0 in use: a ThinkBook 16p G6 ADR (AMD, Bluetooth `0489:E111`) on 26.7.1 to 26.7.3, according to its owner's [README](https://github.com/Yangcheng811/ThinkBook-16p-2025-G6-ADR-Hackintosh), with no log sent to me. A report from another machine is welcome as an issue.
 
 ## Installation
 
