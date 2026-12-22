@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Docs: the boot-arg `-legionbtfixbeta` is in the README table, and HOW-IT-WORKS says the page is patched after the kernel validated it, which is what the code does. No code change.
+- Docs: the boot-arg `-legionbtfixbeta` is in the README table, and HOW-IT-WORKS says the page is patched after the kernel validated it, which is what the code does. The pklg helper scripts name `tools/` in their headers and say what arguments they need; `pklg-stream-timing.py` takes its two window starts from the command line and prints a usage line when they are missing. HOW-IT-WORKS names the patched byte next to the window start. No change to the plugin.
 
 ## 0.3.0 (2026-10-28)
 
