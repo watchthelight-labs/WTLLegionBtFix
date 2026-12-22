@@ -79,6 +79,7 @@ It makes `bluetoothd` write HCI traces with audio payloads to `/var/root/Library
 | `-legionbtfixnoaddr` | skip the LE own address patch |
 | `-legionbtfixnoclock` | skip the BT clock patch (for an A/B test) |
 | `-legionbtfixdbg` | debug logging, DEBUG build only |
+| `-legionbtfixbeta` | Lilu's beta flag: lets the plugin load on a kernel outside the Tahoe range it was built for (it still patches only a `bluetoothd` whose bytes match) |
 
 ## Building
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: the boot-arg `-legionbtfixbeta` is in the README table, and HOW-IT-WORKS says the page is patched after the kernel validated it, which is what the code does. No code change.
+
 ## 0.3.0 (2026-10-28)
 
 - No longer tied to one macOS build. Each patch is now a byte window with the parts that change between builds masked (call displacements, a stack slot, the `je` distance, the log handle), searched anywhere in each `bluetoothd` page, instead of fixed offsets plus a SHA-1 of the page. The windows match exactly once in both 26.7.1 (25G241) and 26.7.2 (25G332) `bluetoothd` and nowhere else in either file. A later Tahoe build where the code around either site changed gets no patch, as before.

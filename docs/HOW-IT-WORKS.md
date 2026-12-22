@@ -72,7 +72,7 @@ Reading `/usr/sbin/bluetoothd` on a running system with the plugin loaded can re
 
 ## How the patch is applied
 
-`src/LegionBtFix.cpp` registers with Lilu, routes `_cs_validate_page` (the function the kernel calls to validate each page of a code-signed file as it is paged in) and, for pages of the target file, compares and rewrites the bytes in the page buffer before the kernel's validation runs. That is the BlueToolFixup mechanism, which is why this plugin is GPL-2.0.
+`src/LegionBtFix.cpp` registers with Lilu, routes `_cs_validate_page` (the function the kernel calls to validate each page of a code-signed file as it is paged in) and, for pages of the target file, calls the original function first, so the kernel validates the page as it is on disk, and then compares and rewrites the bytes in the page buffer. That is the BlueToolFixup mechanism, which is why this plugin is GPL-2.0.
 
 ## The remaining link drop
 
