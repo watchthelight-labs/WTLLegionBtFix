@@ -44,7 +44,7 @@ So the link check is only a gate, and the values it guards are correct.
 
 The block now always takes the success path. The Mac is central on the AirPods link (Role Discovery 0x00 in the trace), so the local clock is the piconet clock the stream is timed against. A non-zero HCI status still ends in 0x10044fe4e's own error branch. All three callers of `OI_HCI_ReadClock` with this callback go through the same block, so one byte covers them. Page at slice offset 0x457000 (fat 0x45b000), the 51-byte window starts at in-page 0xc29 and the patched `je` is at 0xc50, 39 bytes in; the window is unique in the fat file, page SHA-1 `8ac81e18d6b1e039dd296826b8eb4987b8302481`.
 
-Other fixes considered: rewriting the handle in the reply at the transport (not possible; MtkBt lets go of the USB interface after the firmware download and `bluetoothd` reads HCI events from user space); patching `readClockCB` to keep the handle it asked for (the request carries a BD address, not a handle, so there is nothing to compare without more code); the firmware (MediaTek's, no change possible).
+Other fixes considered: rewriting the handle in the reply at the transport (not possible; MtkBt lets go of the USB interface after the firmware download and `bluetoothd` reads HCI events from user space); patching `readClockCB` to keep the handle it asked for (the request carries a BD address, not a handle, so there is nothing to compare without more code); the firmware (MediaTek's, no change possible). BlueToolFixup's `-btlfxa2dpcheck` (commit 9fa6e54d, 2026-12-06, not in release 2.7.2) patches this same block: the pattern `45 85 F6 74 25 48 8D 05 ?? ?? ?? ?? 48 8B 18` becomes `45 31 F6 EB 25 ...`, so it also clears `r14d`. See the README for what that means when both are loaded.
 
 ## Gating
 
@@ -54,7 +54,7 @@ Each patch is applied only to a page that passes all of:
 - the page holds the patch's window (43 bytes for the address, 51 for the clock) at any offset. The bytes that change with every build are masked: the call displacements, the `[rbp-0x11c]` stack slot, the `je` distance and the RIP-relative log handle. Everything else, including the registers, is matched exactly. The patched bytes may be either the original or the patched form, so an already patched page is recognised and left alone. A run of 8 to 12 exact bytes is searched first, so pages of other files cost one short scan;
 - the window lies inside one 4 KB page (a window that crosses a page boundary is not found, and that patch is skipped on that build).
 
-Neither window overlaps a BlueToolFixup pattern (vendor check, chipset checks, NVRAM check, address check), so the order the two plugins run in does not matter. Until 0.2.0 each patch was also tied to the SHA-1 of its 25G241 page; 0.3.0 dropped that, because the masked windows match exactly once in 25G241's and in 25G332's `bluetoothd` and nowhere else in either file.
+The address window overlaps none of BlueToolFixup's patterns (vendor check, chipset checks, NVRAM check, address check). The clock window does overlap one: the unreleased `-btlfxa2dpcheck` pattern sits at bytes 36 to 50 of our 51-byte window. If both are active, the first to see the page patches it and the second finds changed bytes (`45 31 f6 eb 25` or `45 85 f6 eb 25`) and skips it. Either way the `je` is jumped. Not run on a Mac. Until 0.2.0 each patch was also tied to the SHA-1 of its 25G241 page; 0.3.0 dropped that, because the masked windows match exactly once in 25G241's and in 25G332's `bluetoothd` and nowhere else in either file.
 
 ## 25G332 (macOS 26.7.2)
 
