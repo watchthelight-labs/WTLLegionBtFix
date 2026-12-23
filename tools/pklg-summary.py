@@ -1,5 +1,5 @@
-# <wtl> project: legion-hackintosh | file: scripts/diag/bt/pklg-summary.py | author: watchthelight </wtl>
-# Reads a bluetoothd PacketLogger .pklg (big-endian length, 64-bit time, type, payload). Usage: python3 -I pklg-summary.py <file.pklg> [...]
+# <wtl> project: legionbtfix | file: tools/pklg-summary.py | author: watchthelight </wtl>
+# Reads a bluetoothd PacketLogger .pklg (big-endian length, 64-bit time, type, payload). Usage: python3 -I pklg-summary.py <file.pklg>
 import struct, sys, datetime, collections
 d = open(sys.argv[1], 'rb').read(); i = 0; recs = []
 while i + 13 <= len(d):

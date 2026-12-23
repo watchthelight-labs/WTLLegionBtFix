@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Docs: the README and HOW-IT-WORKS no longer say that none of the windows overlap BlueToolFixup's patterns. The unreleased `-btlfxa2dpcheck` option of BlueToolFixup patches the same `je` as our clock patch; what happens when both are loaded, and the SIGBUS report for patched `bluetoothd` pages on 26.7.3 (bugtracker 2575), are described. No change to the plugin, nothing run on a Mac.
+- Docs: the boot-arg `-legionbtfixbeta` is in the README table, and HOW-IT-WORKS says the page is patched after the kernel validated it, which is what the code does. The pklg helper scripts name `tools/` in their headers and say what arguments they need; `pklg-stream-timing.py` takes its two window starts from the command line and prints a usage line when they are missing. HOW-IT-WORKS names the patched byte next to the window start. No change to the plugin.
+
 ## 0.3.0 (2026-10-28)
 
 - No longer tied to one macOS build. Each patch is now a byte window with the parts that change between builds masked (call displacements, a stack slot, the `je` distance, the log handle), searched anywhere in each `bluetoothd` page, instead of fixed offsets plus a SHA-1 of the page. The windows match exactly once in both 26.7.1 (25G241) and 26.7.2 (25G332) `bluetoothd` and nowhere else in either file. A later Tahoe build where the code around either site changed gets no patch, as before.

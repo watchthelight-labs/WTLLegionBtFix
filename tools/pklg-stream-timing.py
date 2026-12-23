@@ -1,5 +1,5 @@
-# <wtl> project: legion-hackintosh | file: scripts/diag/bt/pklg-stream-timing.py | author: watchthelight </wtl>
-# Reads a bluetoothd PacketLogger .pklg (big-endian length, 64-bit time, type, payload). Usage: python3 -I pklg-stream-timing.py <file.pklg> [...]
+# <wtl> project: legionbtfix | file: tools/pklg-stream-timing.py | author: watchthelight </wtl>
+# Reads a bluetoothd PacketLogger .pklg (big-endian length, 64-bit time, type, payload). Usage: python3 -I pklg-stream-timing.py <file.pklg> <start1> <start2> (two stream start times in seconds since the epoch; each is shown with the 10 s after it)
 import struct, sys, datetime, statistics as st
 d = open(sys.argv[1], 'rb').read(); i = 0; R = []
 while i + 13 <= len(d):
@@ -26,5 +26,6 @@ def win(a, b):
     print(' media', len(med), 'other tx', len(sends)-len(med), 'gaps median', st.median(gaps) if gaps else None, 'min', min(gaps) if gaps else None, 'max', max(gaps) if gaps else None, 'completed', sum(c[1] for c in comp), 'max in flight', qmax, 'events', {hex(k): v for k, v in sorted(ev.items())})
     print(' rx (non-media) first 12:', other[:12])
 import calendar
-for lab, s in [('raw OK 08:33:32', sys.argv[2]), ('noraw FAIL 08:35:56', sys.argv[3])]:
+if len(sys.argv) < 4: sys.exit('usage: python3 -I pklg-stream-timing.py <file.pklg> <start1> <start2>')
+for lab, s in [('start 1', sys.argv[2]), ('start 2', sys.argv[3])]:
     a = float(s); print(lab); win(a - 1, a + 9)

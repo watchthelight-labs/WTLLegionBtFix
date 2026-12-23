@@ -45,7 +45,7 @@ It makes `bluetoothd` write HCI traces with audio payloads to `/var/root/Library
 ## Installation
 
 1. Get `LegionBtFix.kext` from the [releases](../../releases), or build it (below).
-2. Add it to `config.plist`, `Kernel > Add`, after Lilu and after BlueToolFixup (both patch `bluetoothd`; the two windows overlap none of BlueToolFixup's patterns, so the order only matters for Lilu):
+2. Add it to `config.plist`, `Kernel > Add`, after Lilu and after BlueToolFixup (both patch `bluetoothd`). Release 2.7.2 of BlueToolFixup and this plugin touch different bytes. BlueToolFixup's newer `-btlfxa2dpcheck` boot-arg (commit 9fa6e54d of 2026-12-06, in no release yet) patches the same `test r14d, r14d ; je` as our clock patch; see "BlueToolFixup's A2DP check" below before you set it:
 
    ```
    BundlePath      LegionBtFix.kext
@@ -79,6 +79,15 @@ It makes `bluetoothd` write HCI traces with audio payloads to `/var/root/Library
 | `-legionbtfixnoaddr` | skip the LE own address patch |
 | `-legionbtfixnoclock` | skip the BT clock patch (for an A/B test) |
 | `-legionbtfixdbg` | debug logging, DEBUG build only |
+| `-legionbtfixbeta` | Lilu's beta flag: lets the plugin load on a kernel outside the Tahoe range it was built for (it still patches only a `bluetoothd` whose bytes match) |
+
+## BlueToolFixup's A2DP check
+
+BlueToolFixup commit [9fa6e54d](https://github.com/acidanthera/BrcmPatchRAM/commit/9fa6e54d) (2026-12-06) adds the boot-arg `-btlfxa2dpcheck`, off by default. It is not in release 2.7.2 (2026-03-20); you need a build of master. It patches the same `test r14d, r14d ; je` in `bluetoothd` as our clock patch (patch 2), on macOS 14 and newer. It does not touch the LE own address (patch 1), so it cannot replace this plugin.
+
+- Both can be loaded. Whichever sees the page first patches it. The other one no longer finds its bytes and skips the page, so the check is jumped over once. BlueToolFixup also clears `r14d` there, our patch leaves it. This comes from reading both sources. It has not been run on a Mac, because the option is not in a release.
+- Use `-legionbtfixnoclock` if you want BlueToolFixup's patch alone on a build where it matches. Leave `-btlfxa2dpcheck` off if you want ours.
+- Risk: acidanthera/bugtracker [#2575](https://github.com/acidanthera/bugtracker/issues/2575) reports `bluetoothd` dying with SIGBUS on 26.7.3 (25G342) with BlueToolFixup 2.7.2, with APFS `Data hash mismatch` lines in the log. The reporter blames patched pages in the page cache. This plugin patches pages the same way. It has not shown this on the Legion (25G342 since 2026-11-09), and nobody has shown that it can. If you see it, boot with `-legionbtfixoff` and tell us.
 
 ## Building
 
